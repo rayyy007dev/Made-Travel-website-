@@ -1,0 +1,70 @@
+.contact-section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 35px;
+  padding: 70px max(7%, calc((100% - 1120px) / 2));
+  background: #172b24;
+  color: #fff;
+  scroll-margin-top: 82px;
+}
+
+.contact-copy {
+  max-width: 620px;
+}
+
+.contact-copy > span {
+  color: #f7bd56;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.contact-copy h2 {
+  margin: 14px 0 10px;
+  font-size: clamp(30px, 4vw, 45px);
+  line-height: 1.1;
+}
+
+.contact-copy p {
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.contact-actions button,
+.contact-actions a {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 19px;
+  border: 1px solid #f7a928;
+  border-radius: 30px;
+  background: #f7a928;
+  color: #172b24;
+  font-size: 12px;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.contact-actions a {
+  border-color: rgba(255, 255, 255, 0.5);
+  background: transparent;
+  color: #fff;
+}
+
+@media (max-width: 800px) {
+  .contact-section {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 58px 20px;
+  }
+}
