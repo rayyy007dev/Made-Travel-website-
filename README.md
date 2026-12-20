@@ -1,6 +1,6 @@
 # Hyderabad Made — Travel Website
 
-React + Vite frontend for the Hyderabad Made travel website. It connects to the PHP and PostgreSQL API in `../Made-Travel-Website-Backend`.
+React + Vite frontend for the Hyderabad Made travel website. It connects to the PHP and PostgreSQL API in `backend/`.
 
 ## Run on Windows
 
@@ -12,13 +12,13 @@ npm.cmd install
 npm.cmd run dev
 ```
 
-Start the PHP API in a second terminal (see `../Made-Travel-Website-Backend/README.md`), then open the local URL printed by Vite (normally `http://localhost:5173`).
+Start the PHP API from the `backend/` folder in a second terminal (see `backend/README.md`), then open the local URL printed by Vite (normally `http://localhost:5173`).
 
 The API URL is configured by `VITE_API_BASE_URL` in `.env.local` (default: `http://localhost:8001/api`).
 
 ## Admin Dashboard
 
-Open `http://localhost:5173/admin` (or click **Admin** in the website footer).
+Open `http://localhost:5173/admin` (or click **Admin** in the website navigation or footer).
 
 - Sign in with the admin password configured via `php scripts/set-admin-password.php` in the backend folder.
 - Manage packages: add, edit title/destination/country/category/duration/pricing/description/image, publish or hide, and delete packages.
