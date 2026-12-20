@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import './Navbar.css';
 
 const navLinks = [
@@ -7,6 +8,7 @@ const navLinks = [
   { name: 'Packages', href: '#packages' },
   { name: 'About Us', href: '#about' },
   { name: 'Contact', href: '#contact' },
+  { name: 'Admin', to: '/admin' },
 ];
 
 function Navbar({ onBook }) {
@@ -59,11 +61,17 @@ function Navbar({ onBook }) {
         className={`navbar-links ${menuOpen ? 'active' : ''}`}
         aria-label="Primary navigation"
       >
-        {navLinks.map((item) => (
-          <a key={item.name} href={item.href} onClick={closeMenu}>
-            {item.name}
-          </a>
-        ))}
+        {navLinks.map((item) =>
+          item.to ? (
+            <Link key={item.name} to={item.to} onClick={closeMenu}>
+              {item.name}
+            </Link>
+          ) : (
+            <a key={item.name} href={item.href} onClick={closeMenu}>
+              {item.name}
+            </a>
+          )
+        )}
 
         <button type="button" className="mobile-book" onClick={handleBooking}>
           Book a Trip ↗
