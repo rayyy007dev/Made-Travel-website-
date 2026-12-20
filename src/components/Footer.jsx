@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { postJson } from '../../services/api.js';
+import { Link } from 'react-router-dom';
+import { postJson } from '../services/api.js';
 import './Footer.css';
 
 const galleryImages = [
@@ -53,7 +54,9 @@ function Footer() {
         </h2>
 
         <form className="subscribe-form" onSubmit={handleSubscribe}>
-          <label className="visually-hidden" htmlFor="newsletter-email">Email address</label>
+          <label className="visually-hidden" htmlFor="newsletter-email">
+            Email address
+          </label>
           <input
             id="newsletter-email"
             type="email"
@@ -66,19 +69,29 @@ function Footer() {
             required
           />
           <button type="submit" disabled={isSubscribing}>
-            {isSubscribing ? 'Subscribing...' : <>Subscribe <span>↗</span></>}
+            {isSubscribing ? (
+              'Subscribing...'
+            ) : (
+              <>
+                Subscribe <span>↗</span>
+              </>
+            )}
           </button>
         </form>
 
         {subscriptionMessage && (
           <p
-            className={`privacy-text subscription-message ${subscriptionError ? 'is-error' : 'is-success'}`}
+            className={`privacy-text subscription-message ${
+              subscriptionError ? 'is-error' : 'is-success'
+            }`}
             role={subscriptionError ? 'alert' : 'status'}
           >
             {subscriptionMessage}
           </p>
         )}
-        <p className="privacy-text">Travel updates and offers from Mumbai Made.</p>
+        <p className="privacy-text">
+          Travel updates and offers from Hyderabad Made.
+        </p>
       </section>
 
       <section className="footer-gallery" aria-label="Featured destinations">
@@ -92,7 +105,7 @@ function Footer() {
       </section>
 
       <div className="footer-bottom">
-        <p className="copyright">© {new Date().getFullYear()} Mumbai Made</p>
+        <p className="copyright">© {new Date().getFullYear()} Hyderabad Made</p>
 
         <nav className="footer-links" aria-label="Footer navigation">
           <a href="#home">Home</a>
@@ -100,6 +113,7 @@ function Footer() {
           <a href="#destinations">Destinations</a>
           <a href="#packages">Packages</a>
           <a href="#contact">Contact</a>
+          <Link to="/admin">Admin</Link>
         </nav>
 
         <a

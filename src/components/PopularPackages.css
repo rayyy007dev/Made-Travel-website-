@@ -149,10 +149,14 @@
 }
 
 .package-info p {
+  display: -webkit-box;
   margin: 2px 0 8px;
+  overflow: hidden;
   color: #777;
   font-size: 10px;
   line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
 }
 
 .package-bottom {

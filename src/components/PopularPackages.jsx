@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getJson } from '../../services/api.js';
+import { getJson } from '../services/api.js';
 import './PopularPackages.css';
 
 const destinationImages = {
@@ -23,20 +23,33 @@ function formatPrice(value) {
 
 function PackageCard({ item, onBook, index }) {
   const destination = item.destination || item.country || 'Destination';
-  const image = item.image_url || destinationImages[destination.toLowerCase()];
+  const image =
+    item.image_url || destinationImages[destination.toLowerCase()] || '';
+  const [failedImageUrl, setFailedImageUrl] = useState('');
+  const showImage = Boolean(image) && failedImageUrl !== image;
   const price = formatPrice(item.price);
   const oldPrice = formatPrice(item.old_price);
-  const packageType = item.country?.toLowerCase() === 'india'
-    ? 'Domestic'
-    : 'International';
+  const packageType =
+    item.package_type ||
+    (item.country?.toLowerCase() === 'india' ? 'Domestic' : 'International');
 
   return (
-    <article className="package-card" style={{ '--delay': `${index * 100}ms` }}>
+    <article
+      className="package-card"
+      style={{ '--delay': `${Math.min(index, 6) * 80}ms` }}
+    >
       <div className="package-image-wrap">
-        {image ? (
-          <img src={image} alt={`${destination} travel destination`} loading="lazy" />
+        {showImage ? (
+          <img
+            src={image}
+            alt={`${destination} travel destination`}
+            loading="lazy"
+            onError={() => setFailedImageUrl(image)}
+          />
         ) : (
-          <div className="package-image-placeholder" aria-hidden="true">MM</div>
+          <div className="package-image-placeholder" aria-hidden="true">
+            HM
+          </div>
         )}
         <span className="package-country">{destination}</span>
       </div>
@@ -57,10 +70,7 @@ function PackageCard({ item, onBook, index }) {
             type="button"
             className="package-arrow"
             aria-label={`Enquire about ${item.title}`}
-            onClick={() => onBook({
-              destination,
-              packageType,
-            })}
+            onClick={() => onBook({ destination, packageType })}
           >
             ↗
           </button>
@@ -81,15 +91,23 @@ function PopularPackages({ onBook }) {
 
     getJson('packages.php')
       .then((result) => {
-        if (isCurrent) setPackages(Array.isArray(result.packages) ? result.packages : []);
+        if (isCurrent) {
+          setPackages(Array.isArray(result.packages) ? result.packages : []);
+        }
       })
       .catch((requestError) => {
         if (isCurrent) {
-          setError(requestError instanceof Error ? requestError.message : 'Unable to load packages.');
+          setError(
+            requestError instanceof Error
+              ? requestError.message
+              : 'Unable to load packages.'
+          );
         }
       })
       .finally(() => {
-        if (isCurrent) setLoading(false);
+        if (isCurrent) {
+          setLoading(false);
+        }
       });
 
     return () => {
@@ -98,26 +116,44 @@ function PopularPackages({ onBook }) {
   }, [retry]);
 
   return (
-    <section className="popular-packages" id="packages" aria-labelledby="packages-title">
+    <section
+      className="popular-packages"
+      id="packages"
+      aria-labelledby="packages-title"
+    >
       <div className="packages-container">
         <div className="packages-heading">
           <span className="packages-eyebrow">FIND YOUR NEXT ESCAPE</span>
-          <h2 id="packages-title">POPULAR<br />PACKAGES</h2>
-          <p>Explore a selection of available trips. Share your plans to enquire about a package.</p>
+          <h2 id="packages-title">
+            POPULAR
+            <br />
+            PACKAGES
+          </h2>
+          <p>
+            Explore our current travel packages. Share your dates to enquire or
+            customize any itinerary.
+          </p>
           <span className="heading-decoration" />
         </div>
 
         <div className="packages-results">
-          {loading && <p className="packages-state" role="status">Loading packages...</p>}
+          {loading && (
+            <p className="packages-state" role="status">
+              Loading packages...
+            </p>
+          )}
 
           {!loading && error && (
             <div className="packages-state packages-error" role="alert">
               <p>{error}</p>
-              <button type="button" onClick={() => {
-                setLoading(true);
-                setError('');
-                setRetry((count) => count + 1);
-              }}>
+              <button
+                type="button"
+                onClick={() => {
+                  setLoading(true);
+                  setError('');
+                  setRetry((count) => count + 1);
+                }}
+              >
                 Try again
               </button>
             </div>
@@ -125,15 +161,25 @@ function PopularPackages({ onBook }) {
 
           {!loading && !error && packages.length === 0 && (
             <div className="packages-state">
-              <p>Packages are being updated. Contact the team to plan a trip.</p>
-              <button type="button" onClick={() => onBook()}>Enquire now ↗</button>
+              <p>
+                Packages are being updated. Contact our team to plan a custom
+                trip.
+              </p>
+              <button type="button" onClick={() => onBook()}>
+                Enquire now ↗
+              </button>
             </div>
           )}
 
           {!loading && !error && packages.length > 0 && (
             <div className="packages-grid">
               {packages.map((item, index) => (
-                <PackageCard key={item.id} item={item} index={index} onBook={onBook} />
+                <PackageCard
+                  key={item.id}
+                  item={item}
+                  index={index}
+                  onBook={onBook}
+                />
               ))}
             </div>
           )}

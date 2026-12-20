@@ -1,6 +1,6 @@
-# Mumbai Made — Travel Website
+# Hyderabad Made — Travel Website
 
-React + Vite frontend for the Mumbai Made travel website. It works with the PHP and PostgreSQL API in `../Made-Travel-Website-Backend`.
+React + Vite frontend for the Hyderabad Made travel website. It connects to the PHP and PostgreSQL API in `../Made-Travel-Website-Backend`.
 
 ## Run on Windows
 
@@ -12,7 +12,20 @@ npm.cmd install
 npm.cmd run dev
 ```
 
-Start the PHP API in a second terminal using the backend instructions below, then open the local URL printed by Vite (normally `http://localhost:5173`). The API URL is configured by `VITE_API_BASE_URL` in `.env.local`; the default is `http://localhost:8001/api`.
+Start the PHP API in a second terminal (see `../Made-Travel-Website-Backend/README.md`), then open the local URL printed by Vite (normally `http://localhost:5173`).
+
+The API URL is configured by `VITE_API_BASE_URL` in `.env.local` (default: `http://localhost:8001/api`).
+
+## Admin Dashboard
+
+Open `http://localhost:5173/admin` (or click **Admin** in the website footer).
+
+- Sign in with the admin password configured via `php scripts/set-admin-password.php` in the backend folder.
+- Manage packages: add, edit title/destination/country/category/duration/pricing/description/image, publish or hide, and delete packages.
+- Review booking enquiries and update their status (`pending`, `contacted`, `confirmed`, `cancelled`).
+- Update the admin password from the **Security** tab.
+
+When deploying the built `dist/` folder, configure your static host to serve `index.html` for `/admin` so direct visits and refreshes work cleanly.
 
 ## Validate the frontend
 
@@ -20,9 +33,3 @@ Start the PHP API in a second terminal using the backend instructions below, the
 npm.cmd run lint
 npm.cmd run build
 ```
-
-## How the site works
-
-This is a single-page website. The navigation links scroll to page sections. Booking buttons across the hero, destinations, package cards and contact section open the same booking form. Package cards and the newsletter submit to the PHP API.
-
-For the database and PHP setup, follow `../Made-Travel-Website-Backend/README.md`.

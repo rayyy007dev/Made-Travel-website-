@@ -1,6 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
-import { postJson } from '../../services/api.js';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ApiError, getJson, postJson } from '../services/api.js';
 import './BookingForm.css';
+
+const fallbackDestinations = [
+  'Bali',
+  'Dubai',
+  'Goa',
+  'Kerala',
+  'Maldives',
+  'Manali',
+  'Paris',
+  'Singapore',
+];
 
 function getLocalDate() {
   const date = new Date();
@@ -24,10 +35,42 @@ function createFormData(initialValues = {}) {
 
 function BookingPopup({ initialValues, onClose }) {
   const [formData, setFormData] = useState(() => createFormData(initialValues));
+  const [destinations, setDestinations] = useState(fallbackDestinations);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
   const [error, setError] = useState(false);
   const dialogRef = useRef(null);
+
+  useEffect(() => {
+    let isCurrent = true;
+
+    getJson('destinations.php')
+      .then((result) => {
+        if (!isCurrent || !Array.isArray(result.destinations)) return;
+        const names = result.destinations
+          .map((item) => item.name)
+          .filter((name) => typeof name === 'string' && name.trim() !== '');
+        if (names.length > 0) {
+          setDestinations(names);
+        }
+      })
+      .catch(() => {
+        // Keep the built-in destination list if the API is temporarily offline.
+      });
+
+    return () => {
+      isCurrent = false;
+    };
+  }, []);
+
+  const destinationOptions = useMemo(() => {
+    const unique = new Set(destinations);
+    if (formData.destination) {
+      unique.add(formData.destination);
+    }
+    return Array.from(unique).sort((a, b) => a.localeCompare(b));
+  }, [destinations, formData.destination]);
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
@@ -35,9 +78,11 @@ function BookingPopup({ initialValues, onClose }) {
     const dialog = dialogRef.current;
 
     function getFocusableElements() {
-      return dialog?.querySelectorAll(
-        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])'
-      ) ?? [];
+      return (
+        dialog?.querySelectorAll(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])'
+        ) ?? []
+      );
     }
 
     function handleKeyDown(event) {
@@ -74,7 +119,10 @@ function BookingPopup({ initialValues, onClose }) {
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', handleKeyDown);
-      if (previouslyFocused instanceof HTMLElement && previouslyFocused.isConnected) {
+      if (
+        previouslyFocused instanceof HTMLElement &&
+        previouslyFocused.isConnected
+      ) {
         previouslyFocused.focus();
       }
     };
@@ -85,20 +133,32 @@ function BookingPopup({ initialValues, onClose }) {
     setFormData((current) => ({ ...current, [name]: value }));
     setMessage('');
     setError(false);
+    if (fieldErrors[name]) {
+      setFieldErrors((current) => ({ ...current, [name]: '' }));
+    }
   }
 
   async function handleSubmit(event) {
     event.preventDefault();
     setLoading(true);
     setMessage('');
+    setFieldErrors({});
     setError(false);
 
     try {
-      const result = await postJson('bookings.php', formData);
+      const result = await postJson('bookings.php', {
+        ...formData,
+        name: formData.name.trim(),
+        email: formData.email.trim(),
+        phone: formData.phone.trim(),
+      });
       setMessage(result.message || 'Your booking request has been submitted.');
       setFormData(createFormData());
     } catch (requestError) {
       setError(true);
+      if (requestError instanceof ApiError && requestError.errors) {
+        setFieldErrors(requestError.errors);
+      }
       setMessage(
         requestError instanceof Error
           ? requestError.message
@@ -124,7 +184,7 @@ function BookingPopup({ initialValues, onClose }) {
           <div>
             <span>PLAN YOUR JOURNEY</span>
             <h2 id="booking-title">Book Your Dream Trip</h2>
-            <p>Share a few details and the team can help plan your holiday.</p>
+            <p>Share a few details and our team can help plan your holiday.</p>
           </div>
           <button
             type="button"
@@ -151,6 +211,9 @@ function BookingPopup({ initialValues, onClose }) {
               maxLength={100}
               required
             />
+            {fieldErrors.name && (
+              <span className="field-error">{fieldErrors.name}</span>
+            )}
           </div>
 
           <div className="form-group">
@@ -166,6 +229,9 @@ function BookingPopup({ initialValues, onClose }) {
               maxLength={254}
               required
             />
+            {fieldErrors.email && (
+              <span className="field-error">{fieldErrors.email}</span>
+            )}
           </div>
 
           <div className="form-group">
@@ -182,6 +248,9 @@ function BookingPopup({ initialValues, onClose }) {
               maxLength={30}
               required
             />
+            {fieldErrors.phone && (
+              <span className="field-error">{fieldErrors.phone}</span>
+            )}
           </div>
 
           <div className="form-group">
@@ -194,15 +263,15 @@ function BookingPopup({ initialValues, onClose }) {
               required
             >
               <option value="">Select Destination</option>
-              <option value="Bali">Bali</option>
-              <option value="Dubai">Dubai</option>
-              <option value="Maldives">Maldives</option>
-              <option value="Goa">Goa</option>
-              <option value="Kerala">Kerala</option>
-              <option value="Manali">Manali</option>
-              <option value="Singapore">Singapore</option>
-              <option value="Paris">Paris</option>
+              {destinationOptions.map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
             </select>
+            {fieldErrors.destination && (
+              <span className="field-error">{fieldErrors.destination}</span>
+            )}
           </div>
 
           <div className="form-group">
@@ -216,6 +285,9 @@ function BookingPopup({ initialValues, onClose }) {
               onChange={handleChange}
               required
             />
+            {fieldErrors.travelDate && (
+              <span className="field-error">{fieldErrors.travelDate}</span>
+            )}
           </div>
 
           <div className="form-group">
@@ -233,6 +305,9 @@ function BookingPopup({ initialValues, onClose }) {
               <option value="5">5 Travelers</option>
               <option value="6+">6+ Travelers</option>
             </select>
+            {fieldErrors.travelers && (
+              <span className="field-error">{fieldErrors.travelers}</span>
+            )}
           </div>
 
           <div className="form-group full-width">
@@ -249,6 +324,9 @@ function BookingPopup({ initialValues, onClose }) {
               <option value="Family">Family Package</option>
               <option value="Umrah">Umrah Package</option>
             </select>
+            {fieldErrors.packageType && (
+              <span className="field-error">{fieldErrors.packageType}</span>
+            )}
           </div>
 
           <button type="submit" className="booking-submit" disabled={loading}>

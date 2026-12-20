@@ -5,7 +5,7 @@ const heroContent = {
   International: {
     title: 'Explore the world, one journey at a time',
     description:
-      'Discover international destinations with flights, stays and experiences planned around your trip.',
+      'Discover international destinations with flights, stays, and experiences planned around your trip.',
   },
   Domestic: {
     title: 'India holidays, from Kashmir to Kerala',
@@ -28,7 +28,11 @@ function TravelHero({ onBook }) {
       <div className="hero-overlay" />
 
       <div className="hero-content">
-        <div className="hero-tabs" role="group" aria-label="Choose a travel category">
+        <div
+          className="hero-tabs"
+          role="group"
+          aria-label="Choose a travel category"
+        >
           {Object.keys(heroContent).map((tab) => (
             <button
               type="button"
